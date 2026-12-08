@@ -88,14 +88,14 @@ export function ProcessingStep({
 
 
   if (errorKey) {
-    const message =
-      errorKey === "zip-invalid"
-        ? t.errors.zipInvalid
-        : errorKey === "no-followers-data"
-        ? t.errors.noFollowersData
-        : errorKey === "empty-data"
-        ? t.errors.emptyData
-        : t.errors.generic;
+    const messages: Record<string, string> = {
+      "zip-invalid": t.errors.zipInvalid,
+      "no-followers-data": t.errors.noFollowersData,
+      "missing-followers": t.errors.missingFollowers,
+      "missing-following": t.errors.missingFollowing,
+      "empty-data": t.errors.emptyData,
+    };
+    const message = messages[errorKey] ?? t.errors.generic;
 
     return (
       <div className="animate-fade-up rounded-2xl border border-warn/30 bg-warn-soft p-6">
