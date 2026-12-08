@@ -7,7 +7,7 @@ import { LocalOnlyBadge } from "@/components/local-only-badge";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LangToggle } from "@/components/lang-toggle";
 
-const GITHUB_URL = "https://github.com/";
+const GITHUB_URL = "https://github.com/NevenaMitic/FollowCheck";
 
 export function Header() {
   const { t } = useI18n();
