@@ -4,7 +4,7 @@ import { ShieldCheck } from "lucide-react";
 import { GithubIcon } from "@/components/icons/github-icon";
 import { useI18n } from "@/lib/i18n/i18n-context";
 
-const GITHUB_URL = "https://github.com/";
+const GITHUB_URL = "https://github.com/NevenaMitic/FollowCheck";
 
 export function Footer() {
   const { t } = useI18n();
