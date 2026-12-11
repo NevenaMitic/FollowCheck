@@ -42,8 +42,6 @@ export function ProcessingStep({
   }, [onDone]);
 
   useEffect(() => {
-    // ključna izmena: resetuj na true pri SVAKOM mount-u,
-    // uključujući Strict Mode-ov drugi (pravi) mount
     isMountedRef.current = true;
 
     if (!startedRef.current) {

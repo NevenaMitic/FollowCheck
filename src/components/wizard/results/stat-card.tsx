@@ -1,3 +1,9 @@
+const ACCENT_CLASS = {
+  signal: "text-signal",
+  warn: "text-warn",
+  fan: "text-fan",
+} as const;
+
 export function StatCard({
   label,
   value,
@@ -7,8 +13,8 @@ export function StatCard({
   value: number;
   accent?: "signal" | "warn" | "fan";
 }) {
-  const accentClass =
-    accent === "warn" ? "text-warn" : accent === "fan" ? "text-fan" : "text-ink";
+  const accentClass = accent ? ACCENT_CLASS[accent] : "text-ink";
+
   return (
     <div className="rounded-2xl border border-line bg-panel p-4">
       <p className="text-xs uppercase tracking-wider text-mist">{label}</p>

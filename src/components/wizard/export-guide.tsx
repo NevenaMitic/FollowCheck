@@ -20,14 +20,12 @@ import { useI18n } from "@/lib/i18n/i18n-context";
 
 type ZoomedImage = { src: string; alt: string };
 
-/** Ikonice za "Šta ti treba", istim redom kao guide.needs u rečniku. */
 const NEED_ICONS = [Smartphone, KeyRound, Mail] as const;
 
 /**
- * Slike su odvojene po jeziku:
+ * Screenshots are split by language:
  *   public/guide/sr/step-1.webp … step-8.webp
  *   public/guide/en/step-1.webp … step-8.webp
- * Isticanje (krug/okvir oko dugmeta) crtaj direktno na slici.
  */
 const shotSrc = (locale: string, index: number) =>
   `/guide/${locale}/step-${index + 1}.webp`;
@@ -92,6 +90,7 @@ function Lightbox({
       ref={ref}
       onClose={onClose}
       onClick={(e) => {
+        // Clicking the backdrop closes the dialog.
         if (e.target === ref.current) onClose();
       }}
       className="m-auto max-h-[92dvh] w-[min(92vw,420px)] overflow-hidden rounded-2xl border border-line bg-panel p-0 backdrop:bg-black/70 backdrop:backdrop-blur-sm"
@@ -106,7 +105,6 @@ function Lightbox({
           >
             <X size={18} aria-hidden="true" />
           </button>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={image.src}
             alt={image.alt}
@@ -119,7 +117,6 @@ function Lightbox({
 }
 
 export function ExportGuide({ onContinue }: { onContinue: () => void }) {
-  // Ako tvoj useI18n ne vraća locale, dodaj ga u context (ili ga uzmi iz params rute).
   const { t, locale } = useI18n();
   const { guide } = t;
 
@@ -136,7 +133,7 @@ export function ExportGuide({ onContinue }: { onContinue: () => void }) {
   const go = (next: number) =>
     setCurrent(Math.min(Math.max(next, 0), total - 1));
 
-  // Strelice levo/desno menjaju korak (osim kad je slika uvećana)
+  // Arrow keys switch steps, except while the lightbox is open or typing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (zoomed) return;
@@ -189,9 +186,7 @@ export function ExportGuide({ onContinue }: { onContinue: () => void }) {
   );
 
   return (
-    // Bez animate-fade-up na korenu: transform na roditelju kvari sticky/fixed elemente.
     <div className="w-full min-w-0">
-      {/* Uvod: smiri korisnika pre nego što vidi korake */}
       <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="max-w-2xl">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-signal-soft px-2.5 py-1 text-xs font-medium text-signal">
@@ -214,7 +209,6 @@ export function ExportGuide({ onContinue }: { onContinue: () => void }) {
         </button>
       </header>
 
-      {/* Šta ti treba */}
       <section aria-labelledby="guide-needs" className="mt-6">
         <h3 id="guide-needs" className="sr-only">
           {guide.needsTitle}
@@ -242,7 +236,6 @@ export function ExportGuide({ onContinue }: { onContinue: () => void }) {
         </ul>
       </section>
 
-      {/* Jedan korak u jednom trenutku */}
       <section
         aria-label={guide.title}
         className="mt-6 rounded-3xl border border-line bg-panel"
@@ -285,14 +278,12 @@ export function ExportGuide({ onContinue }: { onContinue: () => void }) {
               )}
             </div>
 
-            {/* Tačkice: skok na bilo koji korak */}
             <ol
               className="mt-5 flex flex-wrap items-center gap-x-1 sm:mt-6"
               aria-label={guide.stepsNav}
             >
               {guide.steps.map((s, i) => (
                 <li key={s.title}>
-                  {/* Veća zona dodira (24px), vidljiva tačkica ostaje mala */}
                   <button
                     type="button"
                     onClick={() => go(i)}
@@ -314,7 +305,7 @@ export function ExportGuide({ onContinue }: { onContinue: () => void }) {
               ))}
             </ol>
 
-            {/* Desktop: dugmad pored teksta */}
+            {/* Desktop: buttons next to the text */}
             <div className="mt-8 hidden gap-3 md:flex">{nav}</div>
           </div>
 
@@ -326,13 +317,12 @@ export function ExportGuide({ onContinue }: { onContinue: () => void }) {
           />
         </div>
 
-        {/* Mobilni i tablet: dugmad su zalepljena za dno kartice dok se kartica vidi */}
+        {/* Mobile and tablet: buttons stick to the bottom while the card is in view */}
         <div className="sticky bottom-0 z-20 flex gap-3 rounded-b-3xl border-t border-line bg-panel/95 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] backdrop-blur md:hidden">
           {nav}
         </div>
       </section>
 
-      {/* Kratko podsećanje na 3 bitne opcije */}
       <aside
         aria-label={guide.settingsTitle}
         className="mt-6 rounded-2xl border border-line bg-panel p-4"

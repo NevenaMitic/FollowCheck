@@ -22,7 +22,7 @@ export function ConfirmDialog({
   const titleId = useId();
   const descriptionId = useId();
 
-  // showModal() daje zaključan fokus, zatvaranje na Esc i zatamnjenu pozadinu.
+  // showModal() traps focus, closes on Esc and dims the background.
   useEffect(() => {
     const dialog = ref.current;
     if (dialog && !dialog.open) dialog.showModal();
@@ -39,7 +39,7 @@ export function ConfirmDialog({
         onCancel();
       }}
       onClick={(e) => {
-        // Klik na pozadinu (van sadržaja) zatvara dijalog.
+        // Clicking the backdrop (outside the content) closes the dialog.
         if (e.target === e.currentTarget) onCancel();
       }}
       className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-2xl border border-line bg-panel p-0 text-ink shadow-xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"

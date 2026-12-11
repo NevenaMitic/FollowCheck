@@ -100,7 +100,6 @@ export default async function RootLayout({ children, params }: Props) {
         />
         <ThemeProvider>
           <I18nProvider initialLocale={lang}>
-
             {children}
           </I18nProvider>
         </ThemeProvider>

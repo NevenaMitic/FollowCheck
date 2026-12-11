@@ -45,16 +45,17 @@ type RelationshipEntry = {
 
 const USERNAME_PATTERN = /^[a-z0-9._]{1,30}$/i;
 
+// Instagram URL paths that are not profiles.
 const RESERVED_PATHS = new Set([
   "_u", "p", "reel", "reels", "stories", "explore", "accounts", "direct", "about",
 ]);
 
-/* ---------------------------- Zajednički helperi --------------------------- */
+/* --------------------------------- Helpers -------------------------------- */
 
 function createUser(username: string, timestamp: number | null): IgUser {
   return {
     username,
-    // Link uvek pravimo sami, pa je isti za HTML i JSON.
+    // Built from the validated username, never copied from the file.
     href: `https://www.instagram.com/${username}/`,
     timestamp,
   };
@@ -65,7 +66,7 @@ function cleanUsername(value: string | undefined): string | null {
   return username && USERNAME_PATTERN.test(username) ? username : null;
 }
 
-/** Podržava instagram.com/ime i instagram.com/_u/ime. */
+/** Supports instagram.com/name and instagram.com/_u/name. */
 function usernameFromUrl(href: string | undefined): string | null {
   if (!href) return null;
 
@@ -95,7 +96,7 @@ function uniqueUsers(users: IgUser[]): IgUser[] {
   return Array.from(map.values());
 }
 
-/* ------------------------------- HTML i JSON ------------------------------- */
+/* ------------------------------ HTML and JSON ----------------------------- */
 
 function parseHtml(html: string): IgUser[] {
   const document = new DOMParser().parseFromString(html, "text/html");
@@ -103,7 +104,7 @@ function parseHtml(html: string): IgUser[] {
 
   for (const anchor of document.querySelectorAll("a[href]")) {
     const username = usernameFromUrl(anchor.getAttribute("href") ?? undefined);
-    // Datum u HTML-u zavisi od jezika naloga, pa ga ne parsiramo.
+    // Dates in HTML exports depend on the account language, so they are skipped.
     if (username) users.push(createUser(username, null));
   }
   return users;
@@ -123,7 +124,7 @@ function parseJson(text: string, kind: ListKind): IgUser[] {
   for (const entry of list as RelationshipEntry[]) {
     const item = entry?.string_list_data?.[0];
 
-    // followers: ime je u "value"; following: često samo u "title".
+    // Followers keep the name in "value"; following often only in "title".
     const username =
       cleanUsername(item?.value) ??
       cleanUsername(entry?.title) ??
@@ -134,9 +135,9 @@ function parseJson(text: string, kind: ListKind): IgUser[] {
   return users;
 }
 
-/* ------------------------------- Čitanje ZIP-a ----------------------------- */
+/* -------------------------------- ZIP reading ------------------------------ */
 
-/** Npr. followers_1.html ili following.json, ali ne removed_followers.json. */
+/** Matches followers_1.html or following.json, but not removed_followers.json. */
 function findFiles(zip: JSZip, kind: ListKind, extension: "html" | "json") {
   const pattern = new RegExp(
     `followers_and_following/${kind}(_\\d+)?\\.${extension}$`,
@@ -147,7 +148,7 @@ function findFiles(zip: JSZip, kind: ListKind, extension: "html" | "json") {
   );
 }
 
-/** HTML je preporučeni format, JSON je rezerva. */
+/** Tries HTML first and falls back to JSON. */
 async function readList(zip: JSZip, kind: ListKind): Promise<IgUser[]> {
   for (const extension of ["html", "json"] as const) {
     const users: IgUser[] = [];
@@ -160,7 +161,7 @@ async function readList(zip: JSZip, kind: ListKind): Promise<IgUser[]> {
 
         for (const user of parsed) users.push(user);
       } catch (error) {
-        // Oštećen deo liste bi dao pogrešan rezultat, zato prekidamo.
+        // A partly read list would give wrong results, so stop here.
         console.warn(`[Instagram Parser] Failed to read ${file.name}`, error);
         throw new InstagramParseError("empty-data");
       }
@@ -171,7 +172,7 @@ async function readList(zip: JSZip, kind: ListKind): Promise<IgUser[]> {
   return [];
 }
 
-/* -------------------------------- Glavni ulaz ------------------------------ */
+/* ------------------------------- Entry point ------------------------------ */
 
 export async function parseInstagramExport(
   file: File,
@@ -202,7 +203,7 @@ export async function parseInstagramExport(
   if (followers.length === 0 && following.length === 0) {
     throw new InstagramParseError("empty-data");
   }
-  // Bez jedne od lista rezultat bi bio netačan.
+  // With only one list the comparison would be wrong.
   if (followers.length === 0) throw new InstagramParseError("missing-followers");
   if (following.length === 0) throw new InstagramParseError("missing-following");
 

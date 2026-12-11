@@ -17,9 +17,11 @@
 
 ## 📖 Overview
 
-**FollowCheck** is a web application that helps users analyze their Instagram follow relationships using their exported Instagram data.
+**FollowCheck** is a web app that analyzes your Instagram follow relationships using the official Instagram data export.
 
-By uploading the data export, you can quickly see which accounts don't follow you back, which accounts you don't follow back, and who your mutual followers are, all in a clear and simple interface.
+Upload the ZIP file and see which accounts don't follow you back, which followers you don't follow back, and who your mutual followers are. Everything is processed in your browser.
+
+> Independent project. Not affiliated with or endorsed by Instagram or Meta.
 
 ## 📸 Screenshots
 
@@ -39,31 +41,41 @@ By uploading the data export, you can quickly see which accounts don't follow yo
 
 ## ✨ Features
 
-- 📤 Upload Instagram followers and following data
-- 🚫 Identify accounts that don't follow you back
-- 👀 View accounts you don't follow back
-- 🤝 View mutual followers
-- 📊 Analyze follower relationships at a glance
-- ⚡ Fast data processing
+- 📤 Upload the Instagram export ZIP as-is (no unzipping), HTML or JSON format
+- 🚫 See who doesn't follow you back
+- 👀 See followers you don't follow back
+- 🤝 See mutual followers
+- 🔎 Search by username and sort by date or alphabetically
+- ✅ Mark profiles as done, keep or unavailable while you review the list
+- 🧭 Step-by-step guide with screenshots for requesting your export
+- 🌍 Serbian and English, with light and dark themes
 - 📱 Responsive design
-- 🎨 Simple and intuitive user interface
 - 🔑 No Instagram login or password required
 
-## 🚀 How to Use
+## 🚀 How to use
 
-1. Request your data from Instagram (**Accounts Center → Your information and permissions → Download your information**) and choose the **Followers and following** data in **JSON** format.
-2. Download the export once Instagram notifies you it's ready.
-3. Open [FollowCheck](https://instafollowcheck.vercel.app) and upload the `followers` and `following` files.
-4. Explore your results.
+1. In Instagram, go to **Accounts Center → Your information and permissions → Export your information**.
+2. Choose **Export to device**, select only **Followers and following**, set the date range to **All time**, and the format to **HTML** (JSON works too).
+3. When Instagram emails you, download the ZIP file. Don't unzip it.
+4. Open [FollowCheck](https://instafollowcheck.vercel.app), upload the ZIP, and explore your results.
+
+The in-app guide walks you through each step with screenshots.
 
 ## 🔐 Privacy
 
-FollowCheck **does not** require access to your Instagram account, password, or login credentials.
+- No Instagram login, username, or password is ever requested.
+- Your ZIP file is read and analyzed **in your browser**. It is never uploaded to a server.
+- Nothing is saved. Your review marks (done / keep / unavailable) live in memory only and disappear when you refresh the page or start a new analysis.
+- The only data collected is anonymous, cookieless page-view analytics (Vercel Web Analytics).
 
-The application works exclusively with data exported directly by the user from Instagram.
-Everything runs in your browser, so your data is never uploaded or stored. Anonymous, cookieless page-view analytics (Vercel Web Analytics) are used to measure site traffic.
+The source code is public, so you can verify all of this yourself: see [`instagram-parser.ts`](lib/instagram-parser.ts).
 
-## 🛠️ Tech Stack
+## 💡 Good to know
+
+- Instagram exports can include deactivated, deleted, or unavailable accounts, so the numbers here may differ slightly from the ones shown in the app.
+- Exports go out of date quickly. For a fresh analysis, request a new export.
+
+## 🛠️ Tech stack
 
 | Technology | Purpose |
 |------------|---------|
@@ -71,12 +83,29 @@ Everything runs in your browser, so your data is never uploaded or stored. Anony
 | **React** | UI components |
 | **TypeScript** | Type-safe development |
 | **Tailwind CSS** | Styling and responsive design |
+| **JSZip** | Reading the export ZIP in the browser |
+| **Vercel Web Analytics** | Anonymous page-view stats |
 
-## 🎯 About the Project
+## 💻 Run locally
 
-This project was built to explore data parsing and processing, file handling, client-side application logic, and the development of a clean, user-friendly interface using modern web technologies.
+```bash
+git clone https://github.com/NevenaMitic/FollowCheck.git
+cd FollowCheck
+npm install
+npm run dev
+```
 
-The goal was to create a simple and accessible tool that allows users to better understand their Instagram follow relationships without requiring direct access to their Instagram account.
+Then open [http://localhost:3000](http://localhost:3000).
+
+## 🎯 About the project
+
+I built this project to practice data parsing, client-side file handling, internationalization, and accessible UI with modern web technologies.
+
+The goal was a simple tool that helps people understand their Instagram follow relationships without handing over access to their account.
+
+## 📄 License
+
+All rights reserved. The source code is public so you can verify how your data is handled, but it may not be copied, modified, or redistributed without permission. See [LICENSE](LICENSE).
 
 ## 👩‍💻 Author
 
@@ -91,6 +120,3 @@ The goal was to create a simple and accessible tool that allows users to better 
 ⭐ If you like this project, consider giving it a star!
 
 </div>
-
-
-

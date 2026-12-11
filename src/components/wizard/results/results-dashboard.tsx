@@ -5,7 +5,11 @@ import { Info, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n/i18n-context";
 import type { ParseResult } from "@/lib/instagram-parser";
 import { StatCard } from "@/components/wizard/results/stat-card";
-import { UserList } from "@/components/wizard/results/user-list";
+import {
+  UserList,
+  type Status,
+  type Statuses,
+} from "@/components/wizard/results/user-list";
 import { cn } from "@/lib/utils";
 
 type Tab = "notFollowingBack" | "fans" | "mutual";
@@ -19,43 +23,52 @@ export function ResultsDashboard({
 }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<Tab>("notFollowingBack");
+  // Review marks live only in memory and disappear with a new analysis.
+  const [statuses, setStatuses] = useState<Statuses>({});
 
-  const tabs: {
-    key: Tab;
-    label: string;
-    desc: string;
-    count: number;
-    accent: "warn" | "fan" | "signal";
-  }[] = [
-      {
-        key: "notFollowingBack",
-        label: t.results.notFollowingBack,
-        desc: t.results.notFollowingBackDesc,
-        count: result.notFollowingBack.length,
-        accent: "warn",
-      },
-      {
-        key: "fans",
-        label: t.results.fans,
-        desc: t.results.fansDesc,
-        count: result.fans.length,
-        accent: "fan",
-      },
-      {
-        key: "mutual",
-        label: t.results.mutualTab,
-        desc: t.results.mutualDesc,
-        count: result.mutual.length,
-        accent: "signal",
-      },
-    ];
+  function setStatus(username: string, status: Status | null) {
+    setStatuses((prev) => {
+      const next = { ...prev };
+      const key = username.toLowerCase();
+      if (status) next[key] = status;
+      else delete next[key];
+      return next;
+    });
+  }
 
-  const activeUsers =
-    tab === "notFollowingBack"
-      ? result.notFollowingBack
-      : tab === "fans"
-        ? result.fans
-        : result.mutual;
+  function resetStatuses(usernames: string[]) {
+    setStatuses((prev) => {
+      const next = { ...prev };
+      for (const name of usernames) delete next[name.toLowerCase()];
+      return next;
+    });
+  }
+
+  const tabs = [
+    {
+      key: "notFollowingBack",
+      label: t.results.notFollowingBack,
+      desc: t.results.notFollowingBackDesc,
+      users: result.notFollowingBack,
+      accent: "warn",
+    },
+    {
+      key: "fans",
+      label: t.results.fans,
+      desc: t.results.fansDesc,
+      users: result.fans,
+      accent: "fan",
+    },
+    {
+      key: "mutual",
+      label: t.results.mutualTab,
+      desc: t.results.mutualDesc,
+      users: result.mutual,
+      accent: "signal",
+    },
+  ] as const;
+
+  const active = tabs.find((item) => item.key === tab) ?? tabs[0];
 
   return (
     <div className="animate-fade-up">
@@ -64,6 +77,7 @@ export function ResultsDashboard({
           {t.results.title}
         </h2>
         <button
+          type="button"
           onClick={onRestart}
           className="inline-flex items-center gap-1.5 rounded-full border border-line bg-panel px-3.5 py-2 text-xs font-medium text-mist transition-colors hover:text-ink"
         >
@@ -88,10 +102,16 @@ export function ResultsDashboard({
         />
       </div>
 
-      <div className="mt-8 flex flex-wrap gap-2 border-b border-line pb-4">
+      <div
+        role="tablist"
+        className="mt-8 flex flex-wrap gap-2 border-b border-line pb-4"
+      >
         {tabs.map((item) => (
           <button
             key={item.key}
+            type="button"
+            role="tab"
+            aria-selected={tab === item.key}
             onClick={() => setTab(item.key)}
             className={cn(
               "rounded-full border px-4 py-2 text-sm font-medium transition-colors",
@@ -107,23 +127,32 @@ export function ResultsDashboard({
                 tab === item.key ? "bg-void/15" : "bg-panel-hi"
               )}
             >
-              {item.count}
+              {item.users.length}
             </span>
           </button>
         ))}
       </div>
 
-      <p className="mt-4 text-sm text-mist">
-        {tabs.find((tItem) => tItem.key === tab)?.desc}
-      </p>
+      <div role="tabpanel">
+        <p className="mt-4 text-sm text-mist">{active.desc}</p>
 
-      <div className="mt-4">
-        <UserList
-          users={activeUsers}
-          emptyListMessage={t.results.emptyList}
-          accent={tabs.find((tItem) => tItem.key === tab)?.accent}
-        />
+        <div className="mt-4">
+          {/* key={tab} resets search, filter and "show more" when switching tabs */}
+          <UserList
+            key={tab}
+            users={active.users}
+            accent={active.accent}
+            emptyListMessage={t.results.emptyList}
+            statuses={statuses}
+            onSetStatus={setStatus}
+            onReset={resetStatuses}
+          />
+        </div>
       </div>
+
+      <p className="mt-6 text-center text-xs text-mist">
+        {t.results.marksNotSaved}
+      </p>
     </div>
   );
 }
